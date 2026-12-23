@@ -383,5 +383,24 @@ mute.onclick = function () { muted = !muted; if (bus) bus.gain.value = muted ? 0
 document.body.appendChild(mute);
 login();
 </script>
+ <script>
+(function () {
+  var b = document.createElement('button'), armed = 0;
+  b.textContent = '🔄 Chơi lại';
+  b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:6;padding:.5em 1em;display:none';
+  b.onclick = function () {
+    if (Date.now() - armed > 3000) {          // bấm 2 lần để tránh bấm nhầm
+      armed = Date.now();
+      b.textContent = 'Bấm lần nữa để chơi lại';
+      setTimeout(function () { b.textContent = '🔄 Chơi lại'; }, 3000);
+      return;
+    }
+    armed = 0; b.textContent = '🔄 Chơi lại'; busy = true;
+    call('hostAct', [code, 'reset'], function (s) { busy = false; update(s); }, function () { busy = false; });
+  };
+  document.body.appendChild(b);
+  setInterval(function () { b.style.display = H && H.phase !== 'lobby' && H.phase !== 'final' ? '' : 'none'; }, 300);
+})();
+</script>
 </body>
 </html>
